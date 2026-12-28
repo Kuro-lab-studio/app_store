@@ -44,7 +44,13 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{d
 </main>
 <script>
 const KEY="ks", $=s=>document.querySelector(s);let items=[],editing=null;
-const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return Array.isArray(v)?v:[]}catch{return []}};
+const defaults=[
+{id:"memo",name:"Kuro Memo",desc:"起動してすぐ書けるメモ帳",cat:"ユーティリティ",os:["Windows","macOS","Linux"],ver:"1.2.0",date:"2026-12-20",dl:340,price:"無料",status:"公開",notes:"初回公開",views:1020,hash:""},
+{id:"board",name:"Lab Board",desc:"チームの作業を並べて管理",cat:"Webアプリ",os:["Web"],ver:"0.9.1",date:"2026-12-26",dl:210,price:"無料",status:"公開",notes:"初回公開",views:630,hash:""},
+{id:"dash",name:"Yellow Dash",desc:"ワンタップで遊ぶ横スクロールゲーム",cat:"ゲーム",os:["Android","Web"],ver:"1.0.0",date:"2026-12-24",dl:520,price:"無料",status:"公開",notes:"初回公開",views:1560,hash:""},
+{id:"pick",name:"Code Picker",desc:"よく使うコード片を保存して呼び出す",cat:"開発ツール",os:["Windows","Linux"],ver:"0.4.0",date:"2026-12-10",dl:95,price:"無料",status:"公開",notes:"初回公開",views:285,hash:""}
+];
+const read=()=>{try{const raw=localStorage.getItem(KEY);if(raw===null){localStorage.setItem(KEY,JSON.stringify(defaults));return defaults}const v=JSON.parse(raw);return Array.isArray(v)?v:defaults}catch{return defaults}};
 const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{return false}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const id=()=> "app-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);

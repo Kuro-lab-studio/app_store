@@ -139,7 +139,7 @@ ${a.shots?.length?`<h2>スクリーンショット</h2><div class="shots">${a.sh
 let edit=null,sel=null;
 const today=()=>new Date().toLocaleDateString('sv');
 const cur=()=>apps.find(x=>x.id===sel)||apps[0];
-const none='<p>まだアプリがありません。<a href="#dev-new">アプリを登録してください。</a></p>';
+const none='<p>まだアプリがありません。<a href="#apps">アプリ一覧を見る</a></p>';
 const picker=a=>`<select data-sel aria-label="アプリを選ぶ">${apps.map(x=>`<option value="${x.id}" ${x===a?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
 const toggle=a=>`<button data-toggle="${a.id}">${a.status==='公開'?'非公開にする':'公開する'}</button>`;
 function register(){const a=apps.find(x=>x.id===edit)||{os:[]};
@@ -159,7 +159,7 @@ function render(){const h=location.hash.slice(1)||'home';
 $('#ns').hidden=false;
 document.querySelectorAll('header a:not(.logo)').forEach(x=>x.toggleAttribute('aria-current',x.hash==='#'+h));
 const a=h.startsWith('app-')&&pub().find(x=>'app-'+x.id===h);
-main.innerHTML=a?detail(a):({apps:list,guide,about,'dev-new':register,'dev-apps':manage,'dev-preview':preview,'dev-versions':versions}[h]||home)()}
+main.innerHTML=a?detail(a):({apps:list,guide,about}[h]||home)()}
 addEventListener('hashchange',()=>{const a=pub().find(x=>'#app-'+x.id===location.hash);if(a){a.views++;save()}render();scrollTo(0,0)});
 main.oninput=e=>{if(e.target.id==='q'){query=e.target.value;$('#results').innerHTML=results()}};
 main.onkeydown=e=>{if(e.target.id==='hq'&&e.key==='Enter'&&!e.isComposing){query=e.target.value;location.hash='apps'}};

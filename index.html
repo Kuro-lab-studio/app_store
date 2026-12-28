@@ -82,8 +82,8 @@ img.ico{object-fit:cover;background:var(--sub)}img.mock{padding:0;object-fit:cov
 <body>
 <header>
 <a class="logo" href="#home">KURO STORE</a>
-<nav id="ns"><a href="#home">ホーム</a><a href="#apps">アプリ一覧</a><a href="#guide">ダウンロード案内</a><a href="#about">KURO STOREについて</a><a href="#dev-apps">開発者ページ</a></nav>
-<nav id="nd" hidden><b>開発者向け</b><a href="#dev-new" id="newlink">アプリ登録</a><a href="#dev-apps">登録アプリ管理</a><a href="#dev-preview">公開プレビュー</a><a href="#dev-versions">バージョン管理</a><a href="#home">ストアに戻る</a></nav>
+<nav id="ns"><a href="#home">ホーム</a><a href="#apps">アプリ一覧</a><a href="#guide">ダウンロード案内</a><a href="#about">KURO STOREについて</a></nav>
+
 <button id="theme">明暗切替</button>
 </header>
 <main id="main"></main>
@@ -156,7 +156,7 @@ return `<h1>バージョン管理</h1><p>${picker(a)}</p><form id="vform"><label
 const shrink=async(file,w)=>{const b=await createImageBitmap(file),k=Math.min(1,w/b.width),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.8)};
 const full='保存できませんでした。画像を減らしてください。このままだと再読み込みで消えます。';
 function render(){const h=location.hash.slice(1)||'home';
-const dev=h.startsWith('dev-');$('#ns').hidden=dev;$('#nd').hidden=!dev;document.body.classList.toggle('dev',dev);
+$('#ns').hidden=false;
 document.querySelectorAll('header a:not(.logo)').forEach(x=>x.toggleAttribute('aria-current',x.hash==='#'+h));
 const a=h.startsWith('app-')&&pub().find(x=>'app-'+x.id===h);
 main.innerHTML=a?detail(a):({apps:list,guide,about,'dev-new':register,'dev-apps':manage,'dev-preview':preview,'dev-versions':versions}[h]||home)()}
@@ -164,7 +164,7 @@ addEventListener('hashchange',()=>{const a=pub().find(x=>'#app-'+x.id===location
 main.oninput=e=>{if(e.target.id==='q'){query=e.target.value;$('#results').innerHTML=results()}};
 main.onkeydown=e=>{if(e.target.id==='hq'&&e.key==='Enter'&&!e.isComposing){query=e.target.value;location.hash='apps'}};
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
-$('#newlink').onclick=()=>{edit=null;if(location.hash==='#dev-new')render()};
+
 main.onchange=e=>{if(e.target.hasAttribute('data-sel')){sel=e.target.value;render();return}const k=e.target.dataset.f;if(k){f[k]=e.target.value;render()}};
 main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.cat!==undefined){f.cat=d.cat;location.hash==='#apps'?render():location.hash='apps'}

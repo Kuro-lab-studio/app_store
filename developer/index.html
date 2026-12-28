@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KURO STORE DEVELOPER</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#171717;background:#f5f6f8;--blue:#1769e0;--line:#e3e6eb}
+*{box-sizing:border-box}body{margin:0}header{background:#111827;color:white;padding:18px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:850;letter-spacing:.02em}header a{color:#dbeafe;text-decoration:none;font-size:14px}main{max-width:1100px;margin:30px auto;padding:0 20px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--blue)}h1{font-size:30px;margin:6px 0}h2{font-size:19px;margin:0 0 16px}.muted{color:#667085;font-size:13px;line-height:1.6}
+.notice{background:#fff8e6;border:1px solid #f2d28a;padding:13px 16px;border-radius:12px;margin:18px 0;color:#77520a;font-size:13px;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button,.btn{border:1px solid var(--line);background:white;padding:10px 15px;border-radius:9px;cursor:pointer;font:inherit}.tabs button[aria-selected=true],.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:14px 0;box-shadow:0 5px 20px #15223808}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#f7f9fc;border-radius:12px;padding:16px}.stat b{display:block;font-size:25px;margin-top:5px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{display:grid;gap:6px;font-size:13px;font-weight:700}label.full{grid-column:1/-1}input,select,textarea{width:100%;border:1px solid #d8dde5;border-radius:9px;padding:11px;font:inherit;background:white}textarea{min-height:90px;resize:vertical}.checks{display:flex;gap:16px;flex-wrap:wrap}.checks label{display:flex;align-items:center;font-weight:500}.checks input{width:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.app{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.app:last-child{border:0}.icon{width:52px;height:52px;object-fit:cover;border-radius:13px;background:#172033;color:white;display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}.appinfo{flex:1;min-width:0}.appinfo b{display:block}.status{font-size:11px;padding:3px 9px;border-radius:20px;background:#e8f5ee;color:#18794e}.status.draft{background:#fff2df;color:#925b08}.danger{color:#c43232}.hidden{display:none!important}#message{min-height:24px;color:#18794e;font-size:13px}.empty{padding:25px;text-align:center;color:#667085}
+@media(max-width:650px){form{grid-template-columns:1fr}label.full{grid-column:auto}.app{align-items:flex-start;flex-wrap:wrap}.app .actions{width:100%;padding-left:66px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">KURO STORE <span style="color:#93c5fd">DEVELOPER</span></div><a href="../">← 利用者向けストアを見る</a></header>
+<main>
+<div class="eyebrow">PUBLISHER CONSOLE</div><h1>開発者ダッシュボード</h1><p class="muted">アプリの登録、公開状態、配布情報を管理します。</p>
+<div class="notice"><b>試作版について：</b>現在はログイン認証・サーバー保存・ファイル保管機能が未接続です。データはこのブラウザの localStorage に保存され、同じブラウザ・同じドメインの利用者ストアに反映されます。公開運用前に開発者認証とサーバー側の保存処理が必要です。</div>
+<section class="panel"><div class="stats"><div class="stat"><span class="muted">登録アプリ</span><b id="total">0</b></div><div class="stat"><span class="muted">公開中</span><b id="published">0</b></div><div class="stat"><span class="muted">下書き・非公開</span><b id="private">0</b></div></div></section>
+<div class="tabs" role="tablist"><button data-tab="manage" aria-selected="true">アプリ管理</button><button data-tab="edit" aria-selected="false">アプリを登録</button></div>
+<section id="manage" class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>登録アプリ</h2><button class="btn primary" id="new">＋ 新しいアプリ</button></div><div id="apps"></div></section>
+<section id="edit" class="panel hidden"><h2 id="formTitle">新しいアプリを登録</h2>
+<form id="appForm">
+<label>アプリ名<input name="name" required maxlength="80" placeholder="例：Kuro Memo"></label>
+<label>開発者名<input name="dev" required value="KUROLAB"></label>
+<label class="full">アプリの説明<textarea name="desc" required maxlength="500" placeholder="アプリの機能や特徴"></textarea></label>
+<label>カテゴリ<select name="cat"><option>PCソフト</option><option>Webアプリ</option><option>Androidアプリ</option><option>ゲーム</option><option>開発ツール</option><option>ユーティリティ</option><option>その他</option></select></label>
+<label>価格<select name="price"><option>無料</option><option>有料</option></select></label>
+<label class="full">対応OS</label><div class="checks full" id="osChoices"><label><input type="checkbox" name="os" value="Windows">Windows</label><label><input type="checkbox" name="os" value="macOS">macOS</label><label><input type="checkbox" name="os" value="Android">Android</label><label><input type="checkbox" name="os" value="Linux">Linux</label><label><input type="checkbox" name="os" value="Web">Web</label></div>
+<label>バージョン<input name="ver" required placeholder="1.0.0"></label>
+<label>配布ファイルURL<input name="url" type="url" placeholder="https://example.com/app.zip"></label>
+<label>アプリアイコン<input name="icon" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<label>スクリーンショット（最大3枚）<input name="shots" type="file" accept="image/png,image/jpeg,image/webp" multiple></label>
+<label class="full">更新内容<textarea name="notes" placeholder="今回の更新内容"></textarea></label>
+<div class="actions full"><button class="btn primary" type="submit">保存する</button><button class="btn" type="button" id="cancel">キャンセル</button></div>
+<p id="message" class="full" role="status"></p>
+</form></section>
+</main>
+<script>
+const KEY="ks", $=s=>document.querySelector(s);let items=[],editing=null;
+const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");return Array.isArray(v)?v:[]}catch{return []}};
+const write=()=>{try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{return false}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=()=> "app-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+function refresh(){items=read();$("#total").textContent=items.length;$("#published").textContent=items.filter(a=>a.status==="公開").length;$("#private").textContent=items.filter(a=>a.status!=="公開").length;
+$("#apps").innerHTML=items.length?items.map(a=>'<div class="app">'+(a.icon?'<img class="icon" src="'+a.icon+'" alt="">':'<div class="icon">'+esc((a.name||"A").slice(0,1))+'</div>')+'<div class="appinfo"><b>'+esc(a.name)+'</b><span class="muted">'+esc(a.cat)+' · v'+esc(a.ver)+' · '+esc(a.status||"下書き")+'</span></div><span class="status '+(a.status==="公開"?"":"draft")+'">'+esc(a.status||"下書き")+'</span><div class="actions"><button class="btn" data-edit="'+esc(a.id)+'">編集</button><button class="btn" data-toggle="'+esc(a.id)+'">'+(a.status==="公開"?"非公開":"公開")+'</button><button class="btn danger" data-delete="'+esc(a.id)+'">削除</button></div></div>').join(""):'<div class="empty">まだアプリが登録されていません。</div>'}
+function tab(name){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===name)));$("#manage").classList.toggle("hidden",name!=="manage");$("#edit").classList.toggle("hidden",name!=="edit")}
+function clearForm(){editing=null;$("#appForm").reset();$("#formTitle").textContent="新しいアプリを登録";$("#message").textContent="";$("#appForm").elements.dev.value="KUROLAB"}
+function showForm(a){clearForm();if(a){editing=a.id;$("#formTitle").textContent="アプリ情報を編集";const f=$("#appForm");for(const k of ["name","dev","desc","cat","price","ver","url","notes"])if(a[k]!=null&&f.elements[k])f.elements[k].value=a[k];f.querySelectorAll('[name="os"]').forEach(x=>x.checked=(a.os||[]).includes(x.value))}tab("edit")}
+async function imageData(file,max){if(!file)return null;if(!file.type.startsWith("image/"))throw Error("画像ファイルを選択してください");const bmp=await createImageBitmap(file),scale=Math.min(1,max/bmp.width),c=document.createElement("canvas");c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/webp",.78)}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$("#new").onclick=()=>showForm();$("#cancel").onclick=()=>{clearForm();tab("manage")};
+$("#apps").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=items.find(x=>x.id===b.dataset.edit||x.id===b.dataset.toggle||x.id===b.dataset.delete);if(!a)return;
+if(b.dataset.edit)showForm(a);
+if(b.dataset.toggle){a.status=a.status==="公開"?"非公開":"公開";write();refresh()}
+if(b.dataset.delete&&confirm("「"+a.name+"」を削除しますか？")){items=items.filter(x=>x.id!==a.id);write();refresh()}};
+$("#appForm").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=new FormData(f),os=d.getAll("os");if(!os.length){$("#message").textContent="対応OSを1つ以上選択してください。";return}
+try{const old=items.find(x=>x.id===editing),iconFile=d.get("icon"),shotFiles=[...d.getAll("shots")].filter(x=>x.size).slice(0,3);const icon=iconFile.size?await imageData(iconFile,192):(old?.icon||"");const shots=shotFiles.length?await Promise.all(shotFiles.map(x=>imageData(x,800))):(old?.shots||[]);
+const a={...(old||{id:id(),dl:0,views:0,history:[],status:"非公開",date:new Date().toLocaleDateString("sv")}),name:d.get("name").trim(),dev:d.get("dev").trim(),desc:d.get("desc").trim(),cat:d.get("cat"),price:d.get("price"),os,ver:d.get("ver").trim(),url:d.get("url").trim(),notes:d.get("notes").trim(),icon,shots};
+if(old&&old.ver!==a.ver){a.history=[{ver:old.ver,date:old.date,notes:old.notes},...(old.history||[])];a.date=new Date().toLocaleDateString("sv")}
+if(!old)items.unshift(a);else items=items.map(x=>x.id===a.id?a:x);
+if(!write()){throw Error("保存容量を超えました。画像サイズや枚数を減らしてください。")}
+refresh();clearForm();tab("manage");
+}catch(err){$("#message").textContent=err.message||"保存できませんでした。"}};
+refresh();
+</script>
+</body></html>

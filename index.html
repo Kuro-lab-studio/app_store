@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KURO STORE</title>
+<meta name="claude:search" content="KUROLABのアプリ配布ストアの試作。アプリの検索、絞り込み、詳細表示ができ、管理画面で登録と公開を試せる。白と黄色を基調にしたライト・ダーク両対応。">
+<style>
+:root{--bg:#fff;--sub:#f3f3f1;--ink:#161616;--mute:#646464;--line:#dededa;--y:#ffd21f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--sub:#1c1c1c;--ink:#fff;--mute:#a6a6a6;--line:#333;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--sub:#1c1c1c;--ink:#fff;--mute:#a6a6a6;--line:#333;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:inherit;text-decoration:none}
+header,main,footer{max-width:1040px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:20px;border-bottom:5px solid var(--y);line-height:1.2}
+header input{flex:1;min-width:180px}
+input,select,textarea,button,.btn{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button,.btn{cursor:pointer;display:inline-block}
+.primary{background:var(--y);border-color:var(--y);color:#161616;font-weight:700}
+.big{font-size:18px;padding:12px 32px}
+h1{font-size:30px;line-height:1.35}h2{font-size:19px;margin:32px 0 12px}
+.mute{color:var(--mute);font-size:13px}
+.feature{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;background:var(--sub);border-radius:10px;padding:28px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:14px}
+.ico{flex:none;width:52px;height:52px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:22px;background:var(--ink);color:var(--y)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shots{display:flex;gap:12px;overflow-x:auto}
+.shot{flex:none;width:280px;height:170px;border:1px solid var(--line);border-radius:8px;background:var(--sub);display:grid;place-items:center;color:var(--mute)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+form{display:grid;gap:10px;max-width:520px}
+#msg{min-height:1.7em;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:40px}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+:root{--y:#0a6cff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+.logo{border:0;font-size:22px}
+.primary,.get{background:var(--y);border-color:var(--y);color:#fff}
+button,.btn,.get{border-radius:99px}input,select,textarea{border-radius:10px}
+header input{background:var(--sub)}
+h1{font-size:34px;letter-spacing:-.01em}h2{font-size:22px;border-top:1px solid var(--line);padding-top:20px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0 24px}
+.card{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0;align-items:center}
+.info{flex:1;min-width:0;line-height:1.45}
+.get{flex:none;background:var(--sub);border:0;color:var(--y);font-weight:700;padding:4px 18px}
+.ico{width:64px;height:64px;border-radius:15px;color:#fff;font-size:28px}
+.today{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:12px 0 28px}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:320px;border-radius:18px;padding:24px;color:#fff}
+.hero b{font-size:28px;line-height:1.3}
+.shot{border-radius:16px}
+@media(min-width:800px){header{position:fixed;top:env(safe-area-inset-top,0px);bottom:0;left:0;width:230px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;background:var(--sub);border:0;border-right:1px solid var(--line);margin:0;padding:24px 16px}header input{flex:none;min-width:0;background:var(--bg)}header a:not(.logo){padding:6px 10px}main,footer{margin-left:230px;max-width:1100px;padding:24px 32px}}
+.mock{display:flex;flex-direction:column;gap:9px;width:82%;max-width:300px;height:132px;overflow:hidden;background:#fff;border-radius:12px;padding:16px;box-shadow:0 12px 28px #0004}
+.mock i{display:block;flex:none;height:8px;border-radius:4px;background:#d6d6da}
+.mock i:nth-child(3n){width:70%}.mock i:nth-child(1){width:45%;background:#161616}
+.mock.cols{display:grid;grid-template-columns:repeat(3,1fr);align-content:start}.mock.cols i{width:auto;height:30px;background:#d6d6da}
+.mock.code{background:#1c1c1e}.mock.code i:nth-child(odd){width:60%;background:#7ee787}.mock.code i:nth-child(even){width:40%;margin-left:18px;background:#79c0ff}
+.mock.game{flex-direction:row;align-items:flex-end;background:#cdeaff}.mock.game i{width:22px;height:22px;background:#0b7a53}.mock.game i:nth-child(even){height:48px}.mock.game i:nth-child(1){width:28px;height:28px;border-radius:50%;background:#ffc400;margin-bottom:44px}
+.hero{min-height:360px;gap:4px}.hero .mock{margin:auto}.tag{font-size:13px;font-weight:700}.hero:hover{filter:brightness(1.08)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:20px;padding:14px 0;border-block:1px solid var(--line);text-align:center;font-size:12px;color:var(--mute)}.facts b{display:block;font-size:18px;color:var(--ink)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.cats button{height:88px;border:0;border-radius:14px;padding:12px;display:flex;align-items:flex-end;color:#fff;font-weight:700;background:#0a6cff}.cats button:nth-child(5n+2){background:#d9480f}.cats button:nth-child(5n+3){background:#0b7a53}.cats button:nth-child(5n+4){background:#7b3fc4}.cats button:nth-child(5n){background:#b4235a}
+header a[aria-current]{background:var(--bg);border-radius:10px;font-weight:700;color:var(--y)}
+.shot{width:320px;height:200px}.get{padding:4px 20px}
+nav{display:flex;gap:6px;width:100%;overflow-x:auto;white-space:nowrap}header a:not(.logo){padding:6px 10px}
+@media(min-width:800px){nav{flex-direction:column;width:auto;overflow:visible}}
+.today .hero:first-child{grid-column:1/-1}
+.search{width:100%;font-size:18px;padding:14px 22px;border-radius:99px;background:var(--sub);margin:12px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:4px 0}.chips [aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
+.rank{counter-reset:r}.rank .card::before{counter-increment:r;content:counter(r);font-weight:800;font-size:20px;min-width:1em}
+.arow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.arow .info{min-width:180px}
+.st{font-size:12px;font-weight:700;border-radius:99px;padding:1px 10px;color:#fff;background:#6b6b70}.s-公開{background:#0b7a53}.s-非公開{background:#b4480f}
+.danger{color:#e0352b}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;min-width:0}legend{font-weight:700;padding:0 6px}label{display:grid;gap:4px}fieldset .row label{display:flex}input[type=file]{max-width:100%}
+form,fieldset,fieldset label{grid-template-columns:minmax(0,1fr)}
+[hidden]{display:none!important}.dev header{box-shadow:inset 0 4px 0 #ff9f0a}nav b{padding:6px 10px}
+img.ico{object-fit:cover;background:var(--sub)}img.mock{padding:0;object-fit:cover}img.shot{object-fit:contain}
+.pv{border:1px dashed var(--line);border-radius:16px;padding:16px}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#home">KURO STORE</a>
+<nav id="ns"><a href="#home">ホーム</a><a href="#apps">アプリ一覧</a><a href="#guide">ダウンロード案内</a><a href="#about">KURO STOREについて</a><a href="#dev-apps">開発者ページ</a></nav>
+<nav id="nd" hidden><b>開発者向け</b><a href="#dev-new" id="newlink">アプリ登録</a><a href="#dev-apps">登録アプリ管理</a><a href="#dev-preview">公開プレビュー</a><a href="#dev-versions">バージョン管理</a><a href="#home">ストアに戻る</a></nav>
+<button id="theme">明暗切替</button>
+</header>
+<main id="main"></main>
+<footer class="mute">KUROLAB Software Distribution Platform。これは試作版です。掲載アプリはサンプルで、利用規約とお問い合わせ先は準備中です。</footer>
+<script>
+const $=s=>document.querySelector(s),main=$('#main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS=['PCソフト','Webアプリ','Androidアプリ','ゲーム','開発ツール','ユーティリティ','その他'];
+const OS={Windows:'.exe / .msi',Android:'.apk',macOS:'.dmg',Linux:'.AppImage / .deb',Web:'ブラウザ'};
+const mk=(id,name,desc,cat,os,ver,date,dl)=>({id,name,desc,cat,os,ver,date,dl,price:'無料',status:'公開',notes:'初回公開',views:dl*3,hash:''});
+let apps=[
+mk('memo','Kuro Memo','起動してすぐ書けるメモ帳','ユーティリティ',['Windows','macOS','Linux'],'1.2.0','2026-12-20',340),
+mk('board','Lab Board','チームの作業を並べて管理','Webアプリ',['Web'],'0.9.1','2026-12-26',210),
+mk('dash','Yellow Dash','ワンタップで遊ぶ横スクロールゲーム','ゲーム',['Android','Web'],'1.0.0','2026-12-24',520),
+mk('pick','Code Picker','よく使うコード片を保存して呼び出す','開発ツール',['Windows','Linux'],'0.4.0','2026-12-10',95)];
+try{apps=JSON.parse(localStorage.getItem('ks'))||apps}catch(e){}
+const save=()=>{try{localStorage.setItem('ks',JSON.stringify(apps));return true}catch(e){return false}};
+const ico=(a,st='')=>a.icon?`<img class="ico" style="${st}" src="${a.icon}" alt="">`:`<span class="ico" style="${st}background:${tint(a)}">${esc(a.name[0])}</span>`;
+const mock=(a,i=0)=>`<span class="mock ${({ゲーム:'game',Webアプリ:'cols',開発ツール:'code'})[a.cat]||''}" aria-hidden="true">${'<i></i>'.repeat(7+i)}</span>`;
+const f={cat:'',os:'',price:'',sort:'date'};
+const pub=()=>apps.filter(a=>a.status==='公開');
+const card=a=>`<a class="card" href="#app-${a.id}">${ico(a)}<span class="info"><b>${esc(a.name)}</b><br><span class="mute">${esc(a.desc)}<br>${a.os.join('、')}</span></span><span class="get">${a.price==='無料'?'入手':'有料'}</span></a>`;
+const tint=a=>['#0a6cff','#d9480f','#0b7a53','#7b3fc4','#b4235a'][[...a.id].reduce((n,c)=>n+c.charCodeAt(0),0)%5];
+const grid=l=>l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<p>該当するアプリがありません。条件を変えてください。</p>';
+const by=k=>[...pub()].sort((a,b)=>k==='dl'?b.dl-a.dl:b.date.localeCompare(a.date));
+const opts=(l,v,all)=>(all?`<option value="">${all}</option>`:'')+l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+
+function home(){const hero=(a,label)=>`<a class="hero" style="background:${tint(a)}" href="#app-${a.id}"><span class="tag">${label}</span>${a.shots?.[0]?`<img class="mock" src="${a.shots[0]}" alt="">`:mock(a)}<b>${esc(a.name)}</b><span>${esc(a.desc)}</span></a>`;
+const t=by('dl')[0],n=by('date').find(a=>a!==t);return `<h1>ホーム</h1><input class="search" id="hq" type="search" placeholder="アプリを検索" aria-label="アプリを検索"><p class="mute">${new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'})}</p><div class="today">${t?hero(t,'おすすめのアプリ'):''}${n?hero(n,'新しく公開'):''}</div>`+
+`<h2>新着</h2>${grid(by('date').slice(0,3))}<h2>人気</h2><div class="rank">${grid(by('dl').slice(0,3))}</div><h2>カテゴリ</h2><div class="cats">${CATS.map(c=>`<button data-cat="${c}">${c}</button>`).join('')}</div>`}
+
+let query='';
+const found=()=>by(f.sort).filter(a=>(a.name+a.desc).toLowerCase().includes(query.toLowerCase())&&(!f.cat||a.cat===f.cat)&&(!f.os||a.os.includes(f.os))&&(!f.price||a.price===f.price));
+const results=()=>{const l=found();return `<p class="mute">${l.length}件</p>${grid(l)}`};
+function list(){return `<h1>アプリ一覧</h1><input class="search" id="q" type="search" placeholder="アプリ名や説明で検索" aria-label="アプリを検索" value="${esc(query)}">
+<div class="chips">${['',...CATS].map(c=>`<button data-cat="${c}" aria-pressed="${f.cat===c}">${c||'すべて'}</button>`).join('')}</div>
+<div class="row" style="margin-top:8px"><select data-f="os" aria-label="OS">${opts(Object.keys(OS),f.os,'すべてのOS')}</select><select data-f="price" aria-label="価格">${opts(['無料','有料'],f.price,'無料・有料')}</select><select data-f="sort" aria-label="並び順"><option value="date">更新日が新しい順</option><option value="dl" ${f.sort==='dl'?'selected':''}>人気順</option></select></div><div id="results">${results()}</div>`}
+const guide=()=>`<h1>ダウンロード案内</h1><p>アプリの詳細ページで、お使いの端末向けのボタンを押してください。</p><div class="scroll"><table><tr><th>OS</th><th>配布形式</th><th>使い始め方</th></tr>${[['Windows','ファイルを開き、画面の案内に従う'],['macOS','ファイルを開き、アプリをApplicationsへ移す'],['Android','ファイルを開き、インストールを許可する'],['Linux','AppImageは実行を許可、debはインストール'],['Web','「アプリを開く」を押す']].map(([o,t])=>`<tr><th>${o}</th><td>${OS[o]}</td><td>${t}</td></tr>`).join('')}</table></div>`;
+const about=()=>`<h1>KURO STOREについて</h1><p>KUROLABのアプリとソフトウェアをまとめて公開する公式配布の場です。誰でも簡単に見つけて使えることを目指しています。</p><h2>できること</h2><p>アプリの検索、OSごとのダウンロード、更新履歴の確認ができるようにします。</p><h2>安全のための方針</h2><p>配布ファイルは公開前にマルウェア検査を行い、ハッシュ値と署名を管理する予定です。現在は試作のため、検査はまだ行っていません。</p>`;
+function detail(a){const u=navigator.userAgent;
+const me=/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/iPhone|iPad/.test(u)?'':/Mac/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';
+const order=[...a.os].sort((x,y)=>(y===me)-(x===me));
+return `<p><a href="#apps">‹ アプリ一覧</a></p><div class="row">${ico(a,'width:112px;height:112px;border-radius:26px;font-size:48px;')}<div><h1>${esc(a.name)}</h1><p>${esc(a.desc)}</p></div></div>
+<div class="row" style="margin-top:20px">${order.map((o,i)=>{const c=i?'btn':'btn primary big',t=o==='Web'?'アプリを開く':o+'版をダウンロード';return /^https?:\/\//.test(a.url||'')?`<a class="${c}" href="${esc(a.url)}" target="_blank" rel="noopener">${t}</a>`:`<button class="${c}" data-get="${o}">${t}</button>`}).join('')}</div><p id="msg" role="status"></p><p class="mute"><a href="#guide">ダウンロードの方法を見る</a></p>
+<div class="facts"><span>バージョン<b>${esc(a.ver)}</b></span><span>更新日<b>${a.date}</b></span><span>価格<b>${a.price}</b></span><span>提供元<b>${esc(a.dev||'KUROLAB')}</b></span></div>
+${a.shots?.length?`<h2>スクリーンショット</h2><div class="shots">${a.shots.map(x=>`<img class="shot" src="${x}" alt="画面">`).join('')}</div>`:`<h2>画面イメージ</h2><div class="shots">${[0,1,2].map(i=>`<div class="shot" style="background:${tint(a)}">${mock(a,i)}</div>`).join('')}</div><p class="mute">説明用のイメージ図です。実際の画面ではありません。</p>`}
+<h2>機能紹介</h2><p>${esc(a.desc)}。詳しい機能説明はここに掲載します。</p>
+<h2>動作環境</h2><div class="scroll"><table>${a.os.map(o=>`<tr><th>${o}</th><td>${OS[o]}</td></tr>`).join('')}</table></div>
+<h2>更新履歴</h2>${[a,...(a.history||[])].map(v=>`<p><b>バージョン ${esc(v.ver)}</b>（${v.date}）<br>${esc(v.notes)}</p>`).join('')}
+<h2>開発者・サポート</h2><p>開発者：${esc(a.dev||'KUROLAB')}<br><span class="mute">お問い合わせ窓口は準備中です。</span></p>
+<p class="mute" style="overflow-wrap:anywhere">SHA-256：${a.hash||'ファイル未登録'}<br>マルウェア検査：未実施</p>`}
+
+let edit=null,sel=null;
+const today=()=>new Date().toLocaleDateString('sv');
+const cur=()=>apps.find(x=>x.id===sel)||apps[0];
+const none='<p>まだアプリがありません。<a href="#dev-new">アプリを登録してください。</a></p>';
+const picker=a=>`<select data-sel aria-label="アプリを選ぶ">${apps.map(x=>`<option value="${x.id}" ${x===a?'selected':''}>${esc(x.name)}</option>`).join('')}</select>`;
+const toggle=a=>`<button data-toggle="${a.id}">${a.status==='公開'?'非公開にする':'公開する'}</button>`;
+function register(){const a=apps.find(x=>x.id===edit)||{os:[]};
+return `<h1>${a.id?'アプリを編集':'アプリ登録'}</h1><form id="form">
+<fieldset><legend>基本情報</legend><label>アプリ名<input name="name" required value="${esc(a.name)}"></label><label>開発者名<input name="dev" required value="${esc(a.dev??'KUROLAB')}"></label><label>説明<textarea name="desc" required>${esc(a.desc)}</textarea></label><label>カテゴリ<select name="cat">${opts(CATS,a.cat)}</select></label><label>価格<select name="price">${opts(['無料','有料'],a.price)}</select></label></fieldset>
+<fieldset><legend>画像</legend><label>アプリアイコン<input type="file" name="icon" accept="image/png,image/jpeg,image/webp"></label><label>スクリーンショット（3枚まで）<input type="file" name="shots" accept="image/png,image/jpeg,image/webp" multiple></label>${a.id?'<span class="mute">選ばなければ今の画像のままです。</span>':''}</fieldset>
+<fieldset><legend>配布</legend><div class="row">${Object.keys(OS).map(o=>`<label><input type="checkbox" name="os" value="${o}" ${a.os.includes(o)?'checked':''}> ${o}</label>`).join('')}</div><label>ダウンロードURL<input name="url" type="url" pattern="https?://.+" placeholder="https://" value="${esc(a.url)}"></label><label>バージョン<input name="ver" required placeholder="1.0.0" value="${esc(a.ver)}"></label><label>更新履歴（変更内容）<textarea name="notes">${esc(a.notes)}</textarea></label></fieldset>
+<button class="primary">保存してプレビュー</button><p id="msg" role="status"></p></form>`}
+function manage(){return `<h1>登録アプリ管理</h1><p class="mute">試作のためログインはありません。登録内容はこのブラウザ内だけに保存されます。</p>${apps.map(x=>`<div class="arow">${ico(x)}<span class="info"><b>${esc(x.name)}</b> <span class="st s-${x.status}">${x.status}</span><br><span class="mute">版 ${esc(x.ver)}　更新 ${x.date}　DL ${x.dl}　閲覧 ${x.views}</span></span><span class="row">${toggle(x)}<button data-edit="${x.id}">編集</button><button data-pv="${x.id}">プレビュー</button><button data-vs="${x.id}">バージョン</button><button class="danger" data-del="${x.id}">削除</button></span></div>`).join('')||none}`}
+function preview(){const a=cur();if(!a)return none;
+return `<h1>公開プレビュー</h1><div class="row">${picker(a)}<span class="st s-${a.status}">${a.status}</span>${toggle(a)}</div><h2>一覧での表示</h2><div class="pv" inert>${card(a)}</div><h2>詳細ページでの表示</h2><div class="pv" inert>${detail(a)}</div>`}
+function versions(){const a=cur();if(!a)return none;
+return `<h1>バージョン管理</h1><p>${picker(a)}</p><form id="vform"><label>新しいバージョン<input name="ver" required></label><label>更新日<input type="date" name="date" required value="${today()}"></label><label>更新内容<textarea name="notes" required></textarea></label><button class="primary">バージョンを追加</button><p id="msg" role="status"></p></form><h2>これまでのバージョン</h2><div class="scroll"><table><tr><th>版</th><th>更新日</th><th>更新内容</th></tr>${[a,...(a.history||[])].map(v=>`<tr><td>${esc(v.ver)}</td><td>${esc(v.date)}</td><td>${esc(v.notes)}</td></tr>`).join('')}</table></div>`}
+const shrink=async(file,w)=>{const b=await createImageBitmap(file),k=Math.min(1,w/b.width),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/webp',.8)};
+const full='保存できませんでした。画像を減らしてください。このままだと再読み込みで消えます。';
+function render(){const h=location.hash.slice(1)||'home';
+const dev=h.startsWith('dev-');$('#ns').hidden=dev;$('#nd').hidden=!dev;document.body.classList.toggle('dev',dev);
+document.querySelectorAll('header a:not(.logo)').forEach(x=>x.toggleAttribute('aria-current',x.hash==='#'+h));
+const a=h.startsWith('app-')&&pub().find(x=>'app-'+x.id===h);
+main.innerHTML=a?detail(a):({apps:list,guide,about,'dev-new':register,'dev-apps':manage,'dev-preview':preview,'dev-versions':versions}[h]||home)()}
+addEventListener('hashchange',()=>{const a=pub().find(x=>'#app-'+x.id===location.hash);if(a){a.views++;save()}render();scrollTo(0,0)});
+main.oninput=e=>{if(e.target.id==='q'){query=e.target.value;$('#results').innerHTML=results()}};
+main.onkeydown=e=>{if(e.target.id==='hq'&&e.key==='Enter'&&!e.isComposing){query=e.target.value;location.hash='apps'}};
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=d?'light':'dark'};
+$('#newlink').onclick=()=>{edit=null;if(location.hash==='#dev-new')render()};
+main.onchange=e=>{if(e.target.hasAttribute('data-sel')){sel=e.target.value;render();return}const k=e.target.dataset.f;if(k){f[k]=e.target.value;render()}};
+main.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.cat!==undefined){f.cat=d.cat;location.hash==='#apps'?render():location.hash='apps'}
+if(d.toggle){const x=apps.find(x=>x.id===d.toggle);x.status=x.status==='公開'?'非公開':'公開';save();render()}
+if(d.get)$('#msg').textContent='試作版のため、'+d.get+'版のファイルはまだ接続されていません。';
+if(d.edit){edit=d.edit;location.hash='dev-new'}
+if(d.pv){sel=d.pv;location.hash='dev-preview'}
+if(d.vs){sel=d.vs;location.hash='dev-versions'}
+if(d.del){if(!d.sure){d.sure=1;b.textContent='もう一度押すと削除'}else{apps=apps.filter(x=>x.id!==d.del);if(edit===d.del)edit=null;save();render()}}};
+main.onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),say=t=>$('#msg').textContent=t;
+if(e.target.id==='vform'){const a=cur(),ver=d.get('ver').trim();
+if([a,...(a.history||[])].some(v=>v.ver===ver))return say('そのバージョンは登録済みです。');
+(a.history=a.history||[]).unshift({ver:a.ver,date:a.date,notes:a.notes});a.ver=ver;a.date=d.get('date');a.notes=d.get('notes').trim();
+const ok=save();render();return say(ok?'追加しました。':full)}
+const os=d.getAll('os');if(!os.length)return say('対応OSを1つ以上選んでください。');
+let icon,shots;try{const i=d.get('icon');if(i.size)icon=await shrink(i,192);
+const l=d.getAll('shots').filter(x=>x.size).slice(0,3);if(l.length)shots=await Promise.all(l.map(x=>shrink(x,640)))}catch(x){return say('画像を読み込めませんでした。PNGかJPEGを選んでください。')}
+const old=apps.find(x=>x.id===edit),a=old||{id:'a'+Date.now(),dl:0,views:0,hash:'',status:'下書き'},ver=d.get('ver').trim();
+if(old&&old.ver!==ver)(a.history=a.history||[]).unshift({ver:old.ver,date:old.date,notes:old.notes});
+if(!old||old.ver!==ver)a.date=today();
+for(const k of ['name','dev','desc','cat','price','url','ver','notes'])a[k]=d.get(k).trim();
+a.os=os;if(icon)a.icon=icon;if(shots)a.shots=shots;if(!old)apps.push(a);sel=a.id;edit=null;
+if(!save())return say(full);location.hash='dev-preview'};
+render();
+</script>
+</body>
+</html>
